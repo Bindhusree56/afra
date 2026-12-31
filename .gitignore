@@ -1,0 +1,40 @@
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime Data & Caches (keep eval/results/ checked in or selectively tracked)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/chroma/
+data/cache/
+data/exports/
+*.log
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
