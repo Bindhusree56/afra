@@ -1,0 +1,220 @@
+{
+  "challenge": {
+    "id": 6,
+    "title": "Conflicting-Data Stress Test",
+    "difficulty": "L6 \u00b7 Stress Test",
+    "description": "Forced mismatch between API vs. SEC 10-K filing verifying deterministic resolution."
+  },
+  "run_id": "run_bdda54222fdf",
+  "status": "completed",
+  "tickers": [
+    "AAPL"
+  ],
+  "total_latency_ms": 5649.82,
+  "iterations": 11,
+  "conflicts_count": 4,
+  "citations_count": 11,
+  "fallback_tools": [
+    "sec_filing_extractor"
+  ],
+  "memory_stats": {
+    "short_term_tokens": 10502,
+    "short_term_compacted": 3,
+    "long_term_chunks_total": 112,
+    "episodic_runs_total": 6,
+    "ticker": "AAPL",
+    "memory_hit": true,
+    "prior_episodes_count": 1,
+    "cached_chunks_used": 4
+  },
+  "eval_scorecard": {
+    "evaluated_at_utc": "2026-12-31T12:11:47.125894Z",
+    "run_id": "run_bdda54222fdf",
+    "tickers": [
+      "AAPL"
+    ],
+    "overall_score": 98.44,
+    "grade": "A+",
+    "metric_count": 21,
+    "pillars": {
+      "accuracy_grounding": {
+        "label": "Accuracy & Grounding",
+        "weight": 0.28,
+        "metrics": {
+          "citation_coverage_pct": {
+            "score": 100.0,
+            "detail": "19/19 stat lines cited"
+          },
+          "numeric_consistency": {
+            "score": 100.0,
+            "detail": "6/6 key metrics reconciled"
+          },
+          "sec_alignment_score": {
+            "score": 100.0,
+            "detail": "SEC XBRL audited facts verified"
+          },
+          "zero_hallucination_check": {
+            "score": 100.0,
+            "detail": "0 placeholder/mock token(s) found"
+          },
+          "conflict_resolution_accuracy": {
+            "score": 100.0,
+            "detail": "4 conflict(s) audited & resolved"
+          }
+        },
+        "score": 100.0
+      },
+      "completeness": {
+        "label": "Completeness",
+        "weight": 0.2,
+        "metrics": {
+          "required_section_coverage": {
+            "score": 100.0,
+            "detail": "8/8 sections present"
+          },
+          "tool_diversity_used": {
+            "score": 100.0,
+            "detail": "11/11 distinct tools succeeded"
+          },
+          "multi_source_ratio": {
+            "score": 100.0,
+            "detail": "6 distinct live/cached sources"
+          },
+          "risk_factor_depth": {
+            "score": 88.0,
+            "detail": "4 sourced risk factor(s)"
+          }
+        },
+        "score": 97.0
+      },
+      "reasoning_quality": {
+        "label": "Reasoning Quality",
+        "weight": 0.18,
+        "metrics": {
+          "plan_coherence": {
+            "score": 100.0,
+            "detail": "5/5 ReAct phases executed"
+          },
+          "react_step_efficiency": {
+            "score": 100.0,
+            "detail": "11 iterations for 11 planned steps"
+          },
+          "self_reflection_corrections": {
+            "score": 88.0,
+            "detail": "0 adaptive reflection correction(s)"
+          },
+          "redundant_call_ratio": {
+            "score": 100.0,
+            "detail": "0 duplicate call(s) blocked"
+          }
+        },
+        "score": 97.0
+      },
+      "reliability_performance": {
+        "label": "Reliability & Performance",
+        "weight": 0.17,
+        "metrics": {
+          "tool_success_rate": {
+            "score": 100.0,
+            "detail": "11/11 calls succeeded"
+          },
+          "fallback_recovery_rate": {
+            "score": 100.0,
+            "detail": "1 fallback recovery(ies), 0 unrecovered"
+          },
+          "end_to_end_latency": {
+            "score": 100.0,
+            "detail": "5.65s total runtime"
+          },
+          "memory_hit_rate": {
+            "score": 95.0,
+            "detail": "hit=True, vector_chunks=107"
+          }
+        },
+        "score": 98.75
+      },
+      "report_quality": {
+        "label": "Report Quality",
+        "weight": 0.17,
+        "metrics": {
+          "structure_formatting_score": {
+            "score": 100.0,
+            "detail": "6 structured markdown tables"
+          },
+          "readability_conciseness": {
+            "score": 95.0,
+            "detail": "2024 words"
+          },
+          "actionable_thesis_clarity": {
+            "score": 100.0,
+            "detail": "11 Bull/Base/Bear thesis points"
+          },
+          "timestamp_freshness": {
+            "score": 100.0,
+            "detail": "11/11 UTC-normalized citations"
+          }
+        },
+        "score": 98.75
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "metric": "Revenue",
+      "ticker": "AAPL",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 478834000000.0,
+      "runner_up_source": "Simulated Mismatched API Feed (Stress Test)",
+      "runner_up_value": 438133110000.0,
+      "delta_abs": 40700890000.0,
+      "delta_pct": 8.5,
+      "threshold_pct": 2.0,
+      "severity": "warning",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over Simulated Mismatched API Feed (Stress Test) (8.50% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:47.122770Z"
+    },
+    {
+      "metric": "Diluted EPS",
+      "ticker": "AAPL",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 8.98,
+      "runner_up_source": "Simulated Mismatched API Feed (Stress Test)",
+      "runner_up_value": 9.97,
+      "delta_abs": 0.99,
+      "delta_pct": 11.02,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over Simulated Mismatched API Feed (Stress Test) (11.02% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:47.122798Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "AAPL",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 68208000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 94478999552.0,
+      "delta_abs": 26270999552.0,
+      "delta_pct": 38.52,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (38.52% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:47.122813Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "AAPL",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 68208000000.0,
+      "runner_up_source": "yfinance (Annual Stmt)",
+      "runner_up_value": 80111000000.0,
+      "delta_abs": 11903000000.0,
+      "delta_pct": 17.45,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (Annual Stmt) (17.45% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:47.122825Z"
+    }
+  ],
+  "completed_at_utc": "2026-12-31T12:11:47.123204Z"
+}

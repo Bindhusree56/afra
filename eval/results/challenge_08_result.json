@@ -1,0 +1,234 @@
+{
+  "challenge": {
+    "id": 8,
+    "title": "Complex Multi-Horizon Investment Memo",
+    "difficulty": "L8 \u00b7 Capstone",
+    "description": "Institutional multi-horizon memo combining SEC 10-K, macro ETF, peers, and Bull/Base/Bear thesis."
+  },
+  "run_id": "run_89fa00aaf2c6",
+  "status": "completed",
+  "tickers": [
+    "NVDA"
+  ],
+  "total_latency_ms": 4053.64,
+  "iterations": 11,
+  "conflicts_count": 5,
+  "citations_count": 11,
+  "fallback_tools": [
+    "sec_filing_extractor"
+  ],
+  "memory_stats": {
+    "short_term_tokens": 11558,
+    "short_term_compacted": 3,
+    "long_term_chunks_total": 140,
+    "episodic_runs_total": 8,
+    "ticker": "NVDA",
+    "memory_hit": true,
+    "prior_episodes_count": 1,
+    "cached_chunks_used": 4
+  },
+  "eval_scorecard": {
+    "evaluated_at_utc": "2026-12-31T12:11:53.602895Z",
+    "run_id": "run_89fa00aaf2c6",
+    "tickers": [
+      "NVDA"
+    ],
+    "overall_score": 99.03,
+    "grade": "A+",
+    "metric_count": 21,
+    "pillars": {
+      "accuracy_grounding": {
+        "label": "Accuracy & Grounding",
+        "weight": 0.28,
+        "metrics": {
+          "citation_coverage_pct": {
+            "score": 100.0,
+            "detail": "21/21 stat lines cited"
+          },
+          "numeric_consistency": {
+            "score": 100.0,
+            "detail": "6/6 key metrics reconciled"
+          },
+          "sec_alignment_score": {
+            "score": 100.0,
+            "detail": "SEC XBRL audited facts verified"
+          },
+          "zero_hallucination_check": {
+            "score": 100.0,
+            "detail": "0 placeholder/mock token(s) found"
+          },
+          "conflict_resolution_accuracy": {
+            "score": 100.0,
+            "detail": "5 conflict(s) audited & resolved"
+          }
+        },
+        "score": 100.0
+      },
+      "completeness": {
+        "label": "Completeness",
+        "weight": 0.2,
+        "metrics": {
+          "required_section_coverage": {
+            "score": 100.0,
+            "detail": "8/8 sections present"
+          },
+          "tool_diversity_used": {
+            "score": 100.0,
+            "detail": "11/11 distinct tools succeeded"
+          },
+          "multi_source_ratio": {
+            "score": 100.0,
+            "detail": "6 distinct live/cached sources"
+          },
+          "risk_factor_depth": {
+            "score": 100.0,
+            "detail": "6 sourced risk factor(s)"
+          }
+        },
+        "score": 100.0
+      },
+      "reasoning_quality": {
+        "label": "Reasoning Quality",
+        "weight": 0.18,
+        "metrics": {
+          "plan_coherence": {
+            "score": 100.0,
+            "detail": "5/5 ReAct phases executed"
+          },
+          "react_step_efficiency": {
+            "score": 100.0,
+            "detail": "11 iterations for 11 planned steps"
+          },
+          "self_reflection_corrections": {
+            "score": 88.0,
+            "detail": "0 adaptive reflection correction(s)"
+          },
+          "redundant_call_ratio": {
+            "score": 100.0,
+            "detail": "0 duplicate call(s) blocked"
+          }
+        },
+        "score": 97.0
+      },
+      "reliability_performance": {
+        "label": "Reliability & Performance",
+        "weight": 0.17,
+        "metrics": {
+          "tool_success_rate": {
+            "score": 100.0,
+            "detail": "11/11 calls succeeded"
+          },
+          "fallback_recovery_rate": {
+            "score": 100.0,
+            "detail": "1 fallback recovery(ies), 0 unrecovered"
+          },
+          "end_to_end_latency": {
+            "score": 100.0,
+            "detail": "4.05s total runtime"
+          },
+          "memory_hit_rate": {
+            "score": 95.0,
+            "detail": "hit=True, vector_chunks=135"
+          }
+        },
+        "score": 98.75
+      },
+      "report_quality": {
+        "label": "Report Quality",
+        "weight": 0.17,
+        "metrics": {
+          "structure_formatting_score": {
+            "score": 100.0,
+            "detail": "6 structured markdown tables"
+          },
+          "readability_conciseness": {
+            "score": 95.0,
+            "detail": "2106 words"
+          },
+          "actionable_thesis_clarity": {
+            "score": 100.0,
+            "detail": "11 Bull/Base/Bear thesis points"
+          },
+          "timestamp_freshness": {
+            "score": 100.0,
+            "detail": "11/11 UTC-normalized citations"
+          }
+        },
+        "score": 98.75
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "metric": "Revenue",
+      "ticker": "NVDA",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 215938000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 361808003072.0,
+      "delta_abs": 145870003072.0,
+      "delta_pct": 67.55,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (67.55% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:53.600017Z"
+    },
+    {
+      "metric": "Net Income",
+      "ticker": "NVDA",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 120067000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 226256994304.0,
+      "delta_abs": 106189994304.0,
+      "delta_pct": 88.44,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (88.44% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:53.600036Z"
+    },
+    {
+      "metric": "Diluted EPS",
+      "ticker": "NVDA",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 4.9,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 9.31,
+      "delta_abs": 4.41,
+      "delta_pct": 90.0,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (90.00% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:53.600048Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "NVDA",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 7469000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 38712999936.0,
+      "delta_abs": 31243999936.0,
+      "delta_pct": 418.32,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (418.32% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:53.600060Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "NVDA",
+      "winning_source": "sqlite_cache(SEC 10-K FY2026)",
+      "winning_value": 7469000000.0,
+      "runner_up_source": "yfinance (Annual Stmt)",
+      "runner_up_value": 11040000000.0,
+      "delta_abs": 3571000000.0,
+      "delta_pct": 47.81,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected sqlite_cache(SEC 10-K FY2026) (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (Annual Stmt) (47.81% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:53.600068Z"
+    }
+  ],
+  "completed_at_utc": "2026-12-31T12:11:53.600374Z"
+}
