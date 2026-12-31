@@ -1,0 +1,248 @@
+{
+  "challenge": {
+    "id": 4,
+    "title": "Two-Company Head-to-Head Comparison",
+    "difficulty": "L4 \u00b7 Advanced",
+    "description": "Direct comparative evaluation of Alphabet vs. Meta Platforms across multiples & growth."
+  },
+  "run_id": "run_d1112767509a",
+  "status": "completed",
+  "tickers": [
+    "GOOGL",
+    "META"
+  ],
+  "total_latency_ms": 9719.01,
+  "iterations": 14,
+  "conflicts_count": 6,
+  "citations_count": 14,
+  "fallback_tools": [],
+  "memory_stats": {
+    "short_term_tokens": 6324,
+    "short_term_compacted": 4,
+    "long_term_chunks_total": 77,
+    "episodic_runs_total": 4,
+    "ticker": "GOOGL",
+    "memory_hit": false,
+    "prior_episodes_count": 0,
+    "cached_chunks_used": 0
+  },
+  "eval_scorecard": {
+    "evaluated_at_utc": "2026-12-31T12:11:33.610780Z",
+    "run_id": "run_d1112767509a",
+    "tickers": [
+      "GOOGL",
+      "META"
+    ],
+    "overall_score": 98.61,
+    "grade": "A+",
+    "metric_count": 21,
+    "pillars": {
+      "accuracy_grounding": {
+        "label": "Accuracy & Grounding",
+        "weight": 0.28,
+        "metrics": {
+          "citation_coverage_pct": {
+            "score": 100.0,
+            "detail": "18/18 stat lines cited"
+          },
+          "numeric_consistency": {
+            "score": 100.0,
+            "detail": "6/6 key metrics reconciled"
+          },
+          "sec_alignment_score": {
+            "score": 100.0,
+            "detail": "SEC XBRL audited facts verified"
+          },
+          "zero_hallucination_check": {
+            "score": 100.0,
+            "detail": "0 placeholder/mock token(s) found"
+          },
+          "conflict_resolution_accuracy": {
+            "score": 100.0,
+            "detail": "6 conflict(s) audited & resolved"
+          }
+        },
+        "score": 100.0
+      },
+      "completeness": {
+        "label": "Completeness",
+        "weight": 0.2,
+        "metrics": {
+          "required_section_coverage": {
+            "score": 100.0,
+            "detail": "8/8 sections present"
+          },
+          "tool_diversity_used": {
+            "score": 100.0,
+            "detail": "11/11 distinct tools succeeded"
+          },
+          "multi_source_ratio": {
+            "score": 100.0,
+            "detail": "7 distinct live/cached sources"
+          },
+          "risk_factor_depth": {
+            "score": 100.0,
+            "detail": "5 sourced risk factor(s)"
+          }
+        },
+        "score": 100.0
+      },
+      "reasoning_quality": {
+        "label": "Reasoning Quality",
+        "weight": 0.18,
+        "metrics": {
+          "plan_coherence": {
+            "score": 100.0,
+            "detail": "5/5 ReAct phases executed"
+          },
+          "react_step_efficiency": {
+            "score": 100.0,
+            "detail": "14 iterations for 14 planned steps"
+          },
+          "self_reflection_corrections": {
+            "score": 88.0,
+            "detail": "0 adaptive reflection correction(s)"
+          },
+          "redundant_call_ratio": {
+            "score": 100.0,
+            "detail": "0 duplicate call(s) blocked"
+          }
+        },
+        "score": 97.0
+      },
+      "reliability_performance": {
+        "label": "Reliability & Performance",
+        "weight": 0.17,
+        "metrics": {
+          "tool_success_rate": {
+            "score": 100.0,
+            "detail": "14/14 calls succeeded"
+          },
+          "fallback_recovery_rate": {
+            "score": 100.0,
+            "detail": "0 fallback recovery(ies), 0 unrecovered"
+          },
+          "end_to_end_latency": {
+            "score": 100.0,
+            "detail": "9.72s total runtime"
+          },
+          "memory_hit_rate": {
+            "score": 85.0,
+            "detail": "hit=False, vector_chunks=72"
+          }
+        },
+        "score": 96.25
+      },
+      "report_quality": {
+        "label": "Report Quality",
+        "weight": 0.17,
+        "metrics": {
+          "structure_formatting_score": {
+            "score": 100.0,
+            "detail": "6 structured markdown tables"
+          },
+          "readability_conciseness": {
+            "score": 95.0,
+            "detail": "2121 words"
+          },
+          "actionable_thesis_clarity": {
+            "score": 100.0,
+            "detail": "11 Bull/Base/Bear thesis points"
+          },
+          "timestamp_freshness": {
+            "score": 100.0,
+            "detail": "14/14 UTC-normalized citations"
+          }
+        },
+        "score": 98.75
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "metric": "Revenue",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 350018000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 471097999360.0,
+      "delta_abs": 121079999360.0,
+      "delta_pct": 34.59,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (34.59% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609835Z"
+    },
+    {
+      "metric": "Revenue",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 350018000000.0,
+      "runner_up_source": "yfinance (Annual Stmt)",
+      "runner_up_value": 402836000000.0,
+      "delta_abs": 52818000000.0,
+      "delta_pct": 15.09,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (Annual Stmt) (15.09% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609842Z"
+    },
+    {
+      "metric": "Net Income",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 132170000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 235310006272.0,
+      "delta_abs": 103140006272.0,
+      "delta_pct": 78.04,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (78.04% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609847Z"
+    },
+    {
+      "metric": "Diluted EPS",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 10.81,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 19.15,
+      "delta_abs": 8.34,
+      "delta_pct": 77.15,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (77.15% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609851Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 46547000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 150330998784.0,
+      "delta_abs": 103783998784.0,
+      "delta_pct": 222.97,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (222.97% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609855Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "GOOGL",
+      "winning_source": "SEC 10-K FY2024",
+      "winning_value": 46547000000.0,
+      "runner_up_source": "yfinance (Annual Stmt)",
+      "runner_up_value": 59291000000.0,
+      "delta_abs": 12744000000.0,
+      "delta_pct": 27.38,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2024 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (Annual Stmt) (27.38% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:33.609858Z"
+    }
+  ],
+  "completed_at_utc": "2026-12-31T12:11:33.609984Z"
+}

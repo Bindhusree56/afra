@@ -1,0 +1,144 @@
+{
+  "generated_at_utc": "2026-12-31T12:11:53.617288Z",
+  "total_challenges": 8,
+  "average_score": 98.19,
+  "challenges": [
+    {
+      "id": 1,
+      "title": "Single-Ticker Basic Snapshot",
+      "difficulty": "L1 \u00b7 Baseline",
+      "tickers": [
+        "AAPL"
+      ],
+      "run_id": "run_b7dbb9d84208",
+      "status": "completed",
+      "overall_score": 98.01,
+      "grade": "A+",
+      "conflicts_count": 2,
+      "citations_count": 11,
+      "fallback_recoveries": 0,
+      "latency_s": 18.65,
+      "memory_hit": false
+    },
+    {
+      "id": 2,
+      "title": "Full Fundamental + Valuation Analysis",
+      "difficulty": "L2 \u00b7 Intermediate",
+      "tickers": [
+        "MSFT"
+      ],
+      "run_id": "run_d8809b77eceb",
+      "status": "completed",
+      "overall_score": 96.91,
+      "grade": "A+",
+      "conflicts_count": 5,
+      "citations_count": 11,
+      "fallback_recoveries": 0,
+      "latency_s": 7.23,
+      "memory_hit": false
+    },
+    {
+      "id": 3,
+      "title": "Earnings-Call Catalyst & Guidance Synthesis",
+      "difficulty": "L3 \u00b7 Intermediate+",
+      "tickers": [
+        "NVDA"
+      ],
+      "run_id": "run_5c85477d60b4",
+      "status": "completed",
+      "overall_score": 98.61,
+      "grade": "A+",
+      "conflicts_count": 5,
+      "citations_count": 11,
+      "fallback_recoveries": 0,
+      "latency_s": 6.84,
+      "memory_hit": false
+    },
+    {
+      "id": 4,
+      "title": "Two-Company Head-to-Head Comparison",
+      "difficulty": "L4 \u00b7 Advanced",
+      "tickers": [
+        "GOOGL",
+        "META"
+      ],
+      "run_id": "run_d1112767509a",
+      "status": "completed",
+      "overall_score": 98.61,
+      "grade": "A+",
+      "conflicts_count": 6,
+      "citations_count": 14,
+      "fallback_recoveries": 0,
+      "latency_s": 9.72,
+      "memory_hit": false
+    },
+    {
+      "id": 5,
+      "title": "Multi-Peer Sector Benchmarking",
+      "difficulty": "L5 \u00b7 Advanced",
+      "tickers": [
+        "AMD"
+      ],
+      "run_id": "run_ac6c3b936f23",
+      "status": "completed",
+      "overall_score": 98.01,
+      "grade": "A+",
+      "conflicts_count": 5,
+      "citations_count": 11,
+      "fallback_recoveries": 0,
+      "latency_s": 7.84,
+      "memory_hit": false
+    },
+    {
+      "id": 6,
+      "title": "Conflicting-Data Stress Test",
+      "difficulty": "L6 \u00b7 Stress Test",
+      "tickers": [
+        "AAPL"
+      ],
+      "run_id": "run_bdda54222fdf",
+      "status": "completed",
+      "overall_score": 98.44,
+      "grade": "A+",
+      "conflicts_count": 4,
+      "citations_count": 11,
+      "fallback_recoveries": 1,
+      "latency_s": 5.65,
+      "memory_hit": true
+    },
+    {
+      "id": 7,
+      "title": "Fallback & Resilience Test",
+      "difficulty": "L7 \u00b7 Resilience",
+      "tickers": [
+        "MSFT"
+      ],
+      "run_id": "run_a7d5a2e11ca2",
+      "status": "completed",
+      "overall_score": 97.88,
+      "grade": "A+",
+      "conflicts_count": 8,
+      "citations_count": 11,
+      "fallback_recoveries": 3,
+      "latency_s": 2.38,
+      "memory_hit": true
+    },
+    {
+      "id": 8,
+      "title": "Complex Multi-Horizon Investment Memo",
+      "difficulty": "L8 \u00b7 Capstone",
+      "tickers": [
+        "NVDA"
+      ],
+      "run_id": "run_89fa00aaf2c6",
+      "status": "completed",
+      "overall_score": 99.03,
+      "grade": "A+",
+      "conflicts_count": 5,
+      "citations_count": 11,
+      "fallback_recoveries": 1,
+      "latency_s": 4.05,
+      "memory_hit": true
+    }
+  ]
+}

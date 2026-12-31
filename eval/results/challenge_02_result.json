@@ -1,0 +1,232 @@
+{
+  "challenge": {
+    "id": 2,
+    "title": "Full Fundamental + Valuation Analysis",
+    "difficulty": "L2 \u00b7 Intermediate",
+    "description": "Deep fundamental, cash-flow, and multiple valuation assessment for Microsoft."
+  },
+  "run_id": "run_d8809b77eceb",
+  "status": "completed",
+  "tickers": [
+    "MSFT"
+  ],
+  "total_latency_ms": 7225.08,
+  "iterations": 11,
+  "conflicts_count": 5,
+  "citations_count": 11,
+  "fallback_tools": [],
+  "memory_stats": {
+    "short_term_tokens": 4225,
+    "short_term_compacted": 4,
+    "long_term_chunks_total": 30,
+    "episodic_runs_total": 2,
+    "ticker": "MSFT",
+    "memory_hit": false,
+    "prior_episodes_count": 0,
+    "cached_chunks_used": 0
+  },
+  "eval_scorecard": {
+    "evaluated_at_utc": "2026-12-31T12:11:17.017069Z",
+    "run_id": "run_d8809b77eceb",
+    "tickers": [
+      "MSFT"
+    ],
+    "overall_score": 96.91,
+    "grade": "A+",
+    "metric_count": 21,
+    "pillars": {
+      "accuracy_grounding": {
+        "label": "Accuracy & Grounding",
+        "weight": 0.28,
+        "metrics": {
+          "citation_coverage_pct": {
+            "score": 100.0,
+            "detail": "19/19 stat lines cited"
+          },
+          "numeric_consistency": {
+            "score": 100.0,
+            "detail": "6/6 key metrics reconciled"
+          },
+          "sec_alignment_score": {
+            "score": 100.0,
+            "detail": "SEC XBRL audited facts verified"
+          },
+          "zero_hallucination_check": {
+            "score": 100.0,
+            "detail": "0 placeholder/mock token(s) found"
+          },
+          "conflict_resolution_accuracy": {
+            "score": 100.0,
+            "detail": "5 conflict(s) audited & resolved"
+          }
+        },
+        "score": 100.0
+      },
+      "completeness": {
+        "label": "Completeness",
+        "weight": 0.2,
+        "metrics": {
+          "required_section_coverage": {
+            "score": 100.0,
+            "detail": "8/8 sections present"
+          },
+          "tool_diversity_used": {
+            "score": 100.0,
+            "detail": "11/11 distinct tools succeeded"
+          },
+          "multi_source_ratio": {
+            "score": 100.0,
+            "detail": "6 distinct live/cached sources"
+          },
+          "risk_factor_depth": {
+            "score": 66.0,
+            "detail": "3 sourced risk factor(s)"
+          }
+        },
+        "score": 91.5
+      },
+      "reasoning_quality": {
+        "label": "Reasoning Quality",
+        "weight": 0.18,
+        "metrics": {
+          "plan_coherence": {
+            "score": 100.0,
+            "detail": "5/5 ReAct phases executed"
+          },
+          "react_step_efficiency": {
+            "score": 100.0,
+            "detail": "11 iterations for 11 planned steps"
+          },
+          "self_reflection_corrections": {
+            "score": 88.0,
+            "detail": "0 adaptive reflection correction(s)"
+          },
+          "redundant_call_ratio": {
+            "score": 100.0,
+            "detail": "0 duplicate call(s) blocked"
+          }
+        },
+        "score": 97.0
+      },
+      "reliability_performance": {
+        "label": "Reliability & Performance",
+        "weight": 0.17,
+        "metrics": {
+          "tool_success_rate": {
+            "score": 100.0,
+            "detail": "11/11 calls succeeded"
+          },
+          "fallback_recovery_rate": {
+            "score": 100.0,
+            "detail": "0 fallback recovery(ies), 0 unrecovered"
+          },
+          "end_to_end_latency": {
+            "score": 100.0,
+            "detail": "7.23s total runtime"
+          },
+          "memory_hit_rate": {
+            "score": 85.0,
+            "detail": "hit=False, vector_chunks=25"
+          }
+        },
+        "score": 96.25
+      },
+      "report_quality": {
+        "label": "Report Quality",
+        "weight": 0.17,
+        "metrics": {
+          "structure_formatting_score": {
+            "score": 100.0,
+            "detail": "6 structured markdown tables"
+          },
+          "readability_conciseness": {
+            "score": 95.0,
+            "detail": "1936 words"
+          },
+          "actionable_thesis_clarity": {
+            "score": 100.0,
+            "detail": "10 Bull/Base/Bear thesis points"
+          },
+          "timestamp_freshness": {
+            "score": 100.0,
+            "detail": "11/11 UTC-normalized citations"
+          }
+        },
+        "score": 98.75
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "metric": "Revenue",
+      "ticker": "MSFT",
+      "winning_source": "SEC 10-K FY2026",
+      "winning_value": 331839000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 346444988416.0,
+      "delta_abs": 14605988416.0,
+      "delta_pct": 4.4,
+      "threshold_pct": 2.0,
+      "severity": "warning",
+      "resolution_rationale": "Selected SEC 10-K FY2026 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (4.40% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:17.013993Z"
+    },
+    {
+      "metric": "Net Income",
+      "ticker": "MSFT",
+      "winning_source": "SEC 10-K FY2026",
+      "winning_value": 133749000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 142630993920.0,
+      "delta_abs": 8881993920.0,
+      "delta_pct": 6.64,
+      "threshold_pct": 2.0,
+      "severity": "warning",
+      "resolution_rationale": "Selected SEC 10-K FY2026 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (6.64% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:17.014014Z"
+    },
+    {
+      "metric": "Diluted EPS",
+      "ticker": "MSFT",
+      "winning_source": "SEC 10-K FY2026",
+      "winning_value": 17.95,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 19.16,
+      "delta_abs": 1.21,
+      "delta_pct": 6.74,
+      "threshold_pct": 2.0,
+      "severity": "warning",
+      "resolution_rationale": "Selected SEC 10-K FY2026 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (6.74% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:17.014027Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "MSFT",
+      "winning_source": "SEC 10-K FY2026",
+      "winning_value": 31067000000.0,
+      "runner_up_source": "yfinance",
+      "runner_up_value": 133930999808.0,
+      "delta_abs": 102863999808.0,
+      "delta_pct": 331.1,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2026 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (331.10% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:17.014038Z"
+    },
+    {
+      "metric": "Long-Term / Total Debt",
+      "ticker": "MSFT",
+      "winning_source": "SEC 10-K FY2026",
+      "winning_value": 31067000000.0,
+      "runner_up_source": "yfinance (Annual Stmt)",
+      "runner_up_value": 56826000000.0,
+      "delta_abs": 25759000000.0,
+      "delta_pct": 82.91,
+      "threshold_pct": 2.0,
+      "severity": "high",
+      "resolution_rationale": "Selected SEC 10-K FY2026 (SEC EDGAR (Rank 1 \u2014 Audited Regulatory Filing)) over yfinance (Annual Stmt) (82.91% delta exceeds 2.0% threshold). Note: FY audited filings may legitimately differ from TTM API figures.",
+      "timestamp_utc": "2026-12-31T12:11:17.014048Z"
+    }
+  ],
+  "completed_at_utc": "2026-12-31T12:11:17.014348Z"
+}
