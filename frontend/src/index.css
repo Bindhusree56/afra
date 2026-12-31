@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #E5E8E2;
+    color: #303B3B;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #B4C0B1 transparent;
+  }
+}
+
+/* Crisp Markdown report typography adhering strictly to duochromatic palette */
+.afra-markdown h1 {
+  @apply text-xl sm:text-2xl font-semibold text-charcoal pb-2 mb-3 border-b-2 border-sage;
+}
+.afra-markdown h2 {
+  @apply text-base sm:text-lg font-semibold text-charcoal mt-7 mb-3 pl-3 border-l-4 border-sage;
+}
+.afra-markdown h3 {
+  @apply text-sm sm:text-base font-semibold text-forest mt-4 mb-2;
+}
+.afra-markdown p {
+  @apply text-sm leading-relaxed text-charcoal mb-3;
+}
+.afra-markdown ul {
+  @apply list-disc pl-5 space-y-1.5 text-sm text-charcoal mb-3;
+}
+.afra-markdown blockquote {
+  @apply border-l-2 border-sage bg-canvas/70 px-4 py-2.5 my-3 text-xs sm:text-sm text-forest rounded-r;
+}
+.afra-markdown code {
+  @apply font-mono text-[11px] bg-sage-soft/70 text-charcoal px-1.5 py-0.5 rounded break-all;
+}
+.afra-markdown a {
+  @apply text-sage-dark underline decoration-dotted hover:text-charcoal;
+}
+.afra-markdown hr {
+  @apply my-5 border-sage-border;
+}
+.afra-markdown table {
+  @apply w-full border-collapse my-3 text-xs bg-card border border-sage-border rounded overflow-hidden block overflow-x-auto sm:table;
+}
+.afra-markdown thead {
+  @apply bg-sage text-[#F7F9F6];
+}
+.afra-markdown th {
+  @apply text-left font-medium px-3 py-2 whitespace-nowrap;
+}
+.afra-markdown td {
+  @apply px-3 py-2 border-t border-sage-border align-top;
+}
