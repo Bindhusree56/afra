@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: .
+    container_name: afra-backend
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./eval/results:/app/eval/results
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: afra-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
