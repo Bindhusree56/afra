@@ -44,17 +44,55 @@ def _df_to_records(df: pd.DataFrame | None, max_cols: int = 4) -> dict[str, dict
     return out
 
 
+def _fetch_chart_fallback_sync(ticker: str) -> dict[str, Any]:
+    """Reliable real-data fallback using Yahoo Chart API (history) which works on cloud IPs."""
+    hist = yf.Ticker(ticker).history(period="1y", interval="1d")
+    if hist is None or hist.empty:
+        return {}
+    close = hist["Close"].dropna()
+    if close.empty:
+        return {}
+    latest = float(close.iloc[-1])
+    prev = float(close.iloc[-2]) if len(close) >= 2 else latest
+    chg = round(((latest - prev) / prev) * 100.0, 2) if prev > 0 else 0.0
+    vol = float(hist["Volume"].dropna().iloc[-1]) if "Volume" in hist and not hist["Volume"].dropna().empty else None
+    avg_vol = float(hist["Volume"].dropna().tail(30).mean()) if "Volume" in hist and not hist["Volume"].dropna().empty else None
+    high_52 = float(hist["High"].dropna().max()) if "High" in hist else float(close.max())
+    low_52 = float(hist["Low"].dropna().min()) if "Low" in hist else float(close.min())
+    return {
+        "current_price": safe_round(latest, 2),
+        "previous_close": safe_round(prev, 2),
+        "daily_change_pct": chg,
+        "fifty_two_week_high": safe_round(high_52, 2),
+        "fifty_two_week_low": safe_round(low_52, 2),
+        "volume": vol,
+        "avg_volume": safe_round(avg_vol, 0),
+    }
+
+
 def _fetch_quote_sync(ticker: str) -> dict[str, Any]:
     t = yf.Ticker(ticker)
-    info = t.info or {}
-    fast = {}
+    info: dict[str, Any] = {}
     try:
-        fast = dict(t.fast_info)
-    except Exception:  # noqa: BLE001
-        fast = {}
+        info = t.info or {}
+    except Exception as exc:  # noqa: BLE001
+        logger.info("yfinance info unavailable for %s (%s); using history fallback", ticker, exc)
+
+    fast: dict[str, Any] = {}
+    if not info:
+        try:
+            fast = dict(t.fast_info)
+        except Exception:  # noqa: BLE001
+            fast = {}
 
     current_price = safe_float(info.get("currentPrice")) or safe_float(info.get("regularMarketPrice")) or safe_float(fast.get("last_price"))
     prev_close = safe_float(info.get("previousClose")) or safe_float(fast.get("previous_close"))
+    chart_fb: dict[str, Any] = {}
+    if current_price is None:
+        chart_fb = _fetch_chart_fallback_sync(ticker)
+        current_price = chart_fb.get("current_price")
+        prev_close = prev_close or chart_fb.get("previous_close")
+
     change_pct = None
     if current_price is not None and prev_close and prev_close > 0:
         change_pct = round(((current_price - prev_close) / prev_close) * 100.0, 2)
@@ -71,18 +109,18 @@ def _fetch_quote_sync(ticker: str) -> dict[str, Any]:
         "business_summary": (info.get("longBusinessSummary") or "")[:1200],
         "current_price": safe_round(current_price, 2),
         "previous_close": safe_round(prev_close, 2),
-        "daily_change_pct": change_pct,
+        "daily_change_pct": change_pct if change_pct is not None else chart_fb.get("daily_change_pct"),
         "market_cap": safe_float(info.get("marketCap")) or safe_float(fast.get("market_cap")),
         "enterprise_value": safe_float(info.get("enterpriseValue")),
-        "fifty_two_week_high": safe_round(info.get("fiftyTwoWeekHigh") or fast.get("year_high"), 2),
-        "fifty_two_week_low": safe_round(info.get("fiftyTwoWeekLow") or fast.get("year_low"), 2),
-        "volume": safe_float(info.get("volume") or fast.get("last_volume")),
-        "avg_volume": safe_float(info.get("averageVolume")),
+        "fifty_two_week_high": safe_round(info.get("fiftyTwoWeekHigh") or fast.get("year_high") or chart_fb.get("fifty_two_week_high"), 2),
+        "fifty_two_week_low": safe_round(info.get("fiftyTwoWeekLow") or fast.get("year_low") or chart_fb.get("fifty_two_week_low"), 2),
+        "volume": safe_float(info.get("volume") or fast.get("last_volume") or chart_fb.get("volume")),
+        "avg_volume": safe_float(info.get("averageVolume") or chart_fb.get("avg_volume")),
         "beta": safe_round(info.get("beta"), 2),
         "dividend_yield": safe_round(safe_float(info.get("dividendYield")), 4),
         "analyst_target_mean": safe_round(info.get("targetMeanPrice"), 2),
         "analyst_target_high": safe_round(info.get("targetHighPrice"), 2),
-        "analyst_target_low": safe_round(info.get("targetLowPrice"), 2),
+        "analyst_target_low": safe_round(info.get("analyst_target_low") or info.get("targetLowPrice"), 2),
         "recommendation": info.get("recommendationKey"),
         "analyst_count": info.get("numberOfAnalystOpinions"),
         "trailing_eps": safe_round(info.get("trailingEps"), 2),
@@ -91,26 +129,71 @@ def _fetch_quote_sync(ticker: str) -> dict[str, Any]:
         "net_income": safe_float(info.get("netIncomeToCommon")),
         "total_debt": safe_float(info.get("totalDebt")),
         "total_cash": safe_float(info.get("totalCash")),
+        "_used_chart_fallback": bool(chart_fb),
     }
 
 
 async def market_quote_tool(args: TickerInput) -> ToolEnvelope:
-    """Retrieve live market quote, cap, 52-week range, beta, and analyst targets via yfinance."""
+    """Retrieve live market quote via yfinance info, falling back to Chart API + SEC EDGAR XBRL."""
     ticker = args.ticker.upper().strip()
     url = f"https://finance.yahoo.com/quote/{ticker}"
     try:
         data = await asyncio.to_thread(_fetch_quote_sync, ticker)
+        used_fb = bool(data.pop("_used_chart_fallback", False))
+        fb_reason = None
+        source = "yfinance"
+        conf = 0.90
+
+        # Enrich missing fundamentals from SEC EDGAR XBRL when Yahoo info() is blocked on cloud IPs
+        if data.get("market_cap") is None or data.get("total_revenue") is None:
+            sec_snap = load_real_snapshot("sec_filing_extractor", ticker)
+            if not sec_snap:
+                try:
+                    from tools.sec_edgar import SecExtractorInput, sec_filing_extractor
+
+                    sec_env = await sec_filing_extractor(SecExtractorInput(ticker=ticker, extract_narrative=False))
+                    sec_data = sec_env.data if sec_env.data else None
+                except Exception:  # noqa: BLE001
+                    sec_data = None
+            else:
+                sec_data = sec_snap.get("data")
+
+            if sec_data:
+                xbrl = sec_data.get("xbrl_metrics") or {}
+                sh = safe_float((xbrl.get("shares_diluted") or {}).get("value"))
+                px = safe_float(data.get("current_price"))
+                if data.get("market_cap") is None and sh and px:
+                    data["market_cap"] = round(sh * px, 2)
+                if data.get("total_revenue") is None:
+                    data["total_revenue"] = safe_float((xbrl.get("revenue") or {}).get("value"))
+                if data.get("net_income") is None:
+                    data["net_income"] = safe_float((xbrl.get("net_income") or {}).get("value"))
+                if data.get("trailing_eps") is None:
+                    data["trailing_eps"] = safe_round((xbrl.get("eps_diluted") or {}).get("value"), 2)
+                if data.get("total_debt") is None:
+                    data["total_debt"] = safe_float((xbrl.get("long_term_debt") or {}).get("value"))
+                if data.get("total_cash") is None:
+                    data["total_cash"] = safe_float((xbrl.get("cash_and_equivalents") or {}).get("value"))
+                if data.get("company_name") == ticker and sec_data.get("company_name"):
+                    data["company_name"] = sec_data["company_name"]
+                if used_fb:
+                    source = "yfinance Chart + SEC EDGAR XBRL"
+                    fb_reason = "Yahoo quoteSummary blocked on cloud IP; enriched live price with SEC EDGAR XBRL."
+                    conf = 0.88
+
         if data.get("current_price") is None and data.get("market_cap") is None:
             raise ValueError(f"Empty quote payload returned for {ticker}")
         ts = utc_now_iso()
-        save_real_snapshot("market_quote_tool", ticker, data, "yfinance", url, ts, 0.90)
+        save_real_snapshot("market_quote_tool", ticker, data, source, url, ts, conf)
         return ToolEnvelope(
             tool_name="market_quote_tool",
             data=data,
-            source="yfinance",
+            source=source,
             source_url=url,
             timestamp_utc=ts,
-            confidence=0.90,
+            confidence=conf,
+            fallback_used=used_fb,
+            fallback_reason=fb_reason,
         )
     except Exception as exc:  # noqa: BLE001
         logger.warning("market_quote_tool failed for %s: %s", ticker, exc)
@@ -239,12 +322,15 @@ async def financial_statements_tool(args: TickerInput) -> ToolEnvelope:
 
 def _fetch_ratios_sync(ticker: str) -> dict[str, Any]:
     t = yf.Ticker(ticker)
-    info = t.info or {}
+    info: dict[str, Any] = {}
+    try:
+        info = t.info or {}
+    except Exception as exc:  # noqa: BLE001
+        logger.info("yfinance info unavailable for ratios on %s: %s", ticker, exc)
     mcap = safe_float(info.get("marketCap"))
     fcf = safe_float(info.get("freeCashflow"))
     fcf_yield = round((fcf / mcap) * 100.0, 2) if (fcf is not None and mcap and mcap > 0) else None
     debt_to_equity_raw = safe_float(info.get("debtToEquity"))
-    # yfinance reports debtToEquity as percentage (e.g., 145.0 -> 1.45x)
     dte_ratio = round(debt_to_equity_raw / 100.0, 2) if debt_to_equity_raw is not None else None
 
     def pct(key: str) -> float | None:
@@ -280,23 +366,111 @@ def _fetch_ratios_sync(ticker: str) -> dict[str, Any]:
     }
 
 
+def _compute_ratios_from_sec_and_price(ticker: str, price: float | None, xbrl: dict[str, Any]) -> dict[str, Any]:
+    """Compute real valuation & profitability ratios from SEC EDGAR XBRL + live price."""
+    def gv(k: str) -> float | None:
+        return safe_float((xbrl.get(k) or {}).get("value"))
+
+    rev = gv("revenue")
+    ni = gv("net_income")
+    op_inc = gv("operating_income")
+    gp = gv("gross_profit")
+    eps = gv("eps_diluted")
+    eq = gv("stockholders_equity")
+    assets = gv("total_assets")
+    debt = gv("long_term_debt") or 0.0
+    cash = gv("cash_and_equivalents") or 0.0
+    ca = gv("current_assets")
+    cl = gv("current_liabilities")
+    ocf = gv("operating_cash_flow")
+    capex = gv("capex")
+    da = gv("depreciation_amortization") or 0.0
+    shares = gv("shares_diluted")
+
+    mcap = (price * shares) if (price and shares) else None
+    ev = (mcap + debt - cash) if mcap else None
+    ebitda = (op_inc + da) if (op_inc is not None and da) else op_inc
+    fcf = (ocf - abs(capex)) if (ocf is not None and capex is not None) else ocf
+
+    def div_pct(num: float | None, den: float | None) -> float | None:
+        return round((num / den) * 100.0, 2) if (num is not None and den and abs(den) > 0) else None
+
+    def div_x(num: float | None, den: float | None) -> float | None:
+        return round(num / den, 2) if (num is not None and den and abs(den) > 0) else None
+
+    return {
+        "ticker": ticker,
+        "trailing_pe": div_x(price, eps) if (eps and eps > 0) else None,
+        "forward_pe": None,
+        "peg_ratio": None,
+        "price_to_book": div_x(mcap, eq) if (eq and eq > 0) else None,
+        "price_to_sales": div_x(mcap, rev),
+        "ev_to_ebitda": div_x(ev, ebitda) if (ebitda and ebitda > 0) else None,
+        "ev_to_revenue": div_x(ev, rev),
+        "gross_margin_pct": div_pct(gp, rev),
+        "operating_margin_pct": div_pct(op_inc, rev),
+        "net_margin_pct": div_pct(ni, rev),
+        "ebitda_margin_pct": div_pct(ebitda, rev),
+        "roe_pct": div_pct(ni, eq) if (eq and eq > 0) else None,
+        "roa_pct": div_pct(ni, assets),
+        "revenue_growth_pct": None,
+        "earnings_growth_pct": None,
+        "debt_to_equity": div_x(debt, eq) if (eq and eq > 0) else None,
+        "current_ratio": div_x(ca, cl),
+        "quick_ratio": None,
+        "free_cash_flow": round(fcf, 2) if fcf is not None else None,
+        "fcf_yield_pct": div_pct(fcf, mcap),
+        "market_cap": round(mcap, 2) if mcap else None,
+        "total_revenue": rev,
+        "net_income": ni,
+        "eps_diluted": safe_round(eps, 2),
+    }
+
+
 async def valuation_ratios_tool(args: TickerInput) -> ToolEnvelope:
     """Calculate and retrieve P/E, EV/EBITDA, P/B, ROE, margins, leverage, and FCF yield."""
     ticker = args.ticker.upper().strip()
     url = f"https://finance.yahoo.com/quote/{ticker}/key-statistics"
     try:
         data = await asyncio.to_thread(_fetch_ratios_sync, ticker)
+        source = "yfinance"
+        used_fb = False
+        fb_reason = None
+        conf = 0.88
+
         if data.get("market_cap") is None and data.get("trailing_pe") is None:
-            raise ValueError(f"Valuation ratios unavailable for {ticker}")
+            # Compute directly from live Chart price + SEC EDGAR XBRL
+            chart_fb = await asyncio.to_thread(_fetch_chart_fallback_sync, ticker)
+            price = chart_fb.get("current_price")
+            sec_snap = load_real_snapshot("sec_filing_extractor", ticker)
+            if not sec_snap:
+                from tools.sec_edgar import SecExtractorInput, sec_filing_extractor
+
+                sec_env = await sec_filing_extractor(SecExtractorInput(ticker=ticker, extract_narrative=False))
+                sec_data = sec_env.data if sec_env.data else None
+            else:
+                sec_data = sec_snap.get("data")
+
+            if sec_data and (sec_data.get("xbrl_metrics") or {}):
+                data = _compute_ratios_from_sec_and_price(ticker, price, sec_data["xbrl_metrics"])
+                source = "SEC EDGAR XBRL + yfinance Chart"
+                used_fb = True
+                fb_reason = "Yahoo quoteSummary unavailable on cloud IP; computed ratios from audited SEC XBRL + live price."
+                conf = 0.90
+            else:
+                raise ValueError(f"Valuation ratios unavailable for {ticker}")
+
         ts = utc_now_iso()
-        save_real_snapshot("valuation_ratios_tool", ticker, data, "yfinance", url, ts, 0.88)
+        save_real_snapshot("valuation_ratios_tool", ticker, data, source, url, ts, conf)
         return ToolEnvelope(
             tool_name="valuation_ratios_tool",
             data=data,
-            source="yfinance",
+            source=source,
             source_url=url,
             timestamp_utc=ts,
-            confidence=0.88,
+            confidence=conf,
+            fallback_used=used_fb,
+            fallback_reason=fb_reason,
         )
     except Exception as exc:  # noqa: BLE001
         logger.warning("valuation_ratios_tool failed for %s: %s", ticker, exc)
