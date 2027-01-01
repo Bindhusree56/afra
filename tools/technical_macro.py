@@ -172,18 +172,35 @@ async def technical_summary_tool(args: TechnicalInput) -> ToolEnvelope:
 
 
 def _fetch_peer_snapshot_sync(sym: str) -> dict[str, Any]:
-    info = yf.Ticker(sym).info or {}
+    info: dict[str, Any] = {}
+    try:
+        info = yf.Ticker(sym).info or {}
+    except Exception:  # noqa: BLE001
+        info = {}
 
     def pct(key: str) -> float | None:
         v = safe_float(info.get(key))
         return round(v * 100.0, 2) if v is not None else None
 
     dte = safe_float(info.get("debtToEquity"))
+    price = safe_round(info.get("currentPrice") or info.get("regularMarketPrice"), 2)
+    ret_1y = None
+    if price is None:
+        try:
+            hist = yf.Ticker(sym).history(period="1y", interval="1d")
+            if hist is not None and not hist.empty:
+                close = hist["Close"].dropna().to_numpy(dtype=float)
+                price = round(float(close[-1]), 2)
+                if close[0] > 0:
+                    ret_1y = round(((float(close[-1]) - float(close[0])) / float(close[0])) * 100.0, 2)
+        except Exception:  # noqa: BLE001
+            pass
+
     return {
         "ticker": sym,
         "name": info.get("shortName") or sym,
         "sector": info.get("sector"),
-        "price": safe_round(info.get("currentPrice") or info.get("regularMarketPrice"), 2),
+        "price": price,
         "market_cap": safe_float(info.get("marketCap")),
         "trailing_pe": safe_round(info.get("trailingPE"), 2),
         "forward_pe": safe_round(info.get("forwardPE"), 2),
@@ -195,11 +212,12 @@ def _fetch_peer_snapshot_sync(sym: str) -> dict[str, Any]:
         "revenue_growth_pct": pct("revenueGrowth"),
         "debt_to_equity": round(dte / 100.0, 2) if dte is not None else None,
         "beta": safe_round(info.get("beta"), 2),
+        "return_1y_pct": ret_1y,
     }
 
 
 async def peer_comparison_tool(args: PeerInput) -> ToolEnvelope:
-    """Compare target ticker against 2-3 real industry peers."""
+    """Compare target ticker against 2-3 real industry peers (Chart API + SEC XBRL cloud fallback)."""
     target = args.ticker.upper().strip()
     peer_list = [p.upper().strip() for p in args.peers if p.strip() and p.upper().strip() != target][:3]
     if not peer_list:
@@ -207,11 +225,29 @@ async def peer_comparison_tool(args: PeerInput) -> ToolEnvelope:
     symbols = [target] + peer_list
     try:
         rows = await asyncio.gather(*(asyncio.to_thread(_fetch_peer_snapshot_sync, s) for s in symbols))
+        used_fb = False
+        # Enrich any peer missing fundamentals from SEC EDGAR XBRL when Yahoo info() is blocked
+        for row in rows:
+            if row.get("market_cap") is None or row.get("trailing_pe") is None:
+                try:
+                    from tools.market_data import _compute_ratios_from_sec_and_price
+                    from tools.sec_edgar import SecExtractorInput, sec_filing_extractor
+
+                    sec_env = await sec_filing_extractor(SecExtractorInput(ticker=row["ticker"], extract_narrative=False))
+                    xbrl = (sec_env.data or {}).get("xbrl_metrics") or {}
+                    if xbrl:
+                        computed = _compute_ratios_from_sec_and_price(row["ticker"], row.get("price"), xbrl)
+                        for k in ("market_cap", "trailing_pe", "ev_to_ebitda", "price_to_book", "roe_pct", "net_margin_pct", "operating_margin_pct", "debt_to_equity"):
+                            if row.get(k) is None and computed.get(k) is not None:
+                                row[k] = computed[k]
+                        used_fb = True
+                except Exception:  # noqa: BLE001
+                    continue
+
         valid_rows = [r for r in rows if r.get("market_cap") is not None or r.get("price") is not None]
         if len(valid_rows) < 2:
             raise ValueError(f"Insufficient peer metrics retrieved for {symbols}")
 
-        # Peer median valuation multiples (excluding target)
         peer_only = [r for r in valid_rows if r["ticker"] != target]
 
         def median_key(key: str) -> float | None:
@@ -231,14 +267,17 @@ async def peer_comparison_tool(args: PeerInput) -> ToolEnvelope:
         }
         ts = utc_now_iso()
         url = f"https://finance.yahoo.com/quote/{target}/compare"
-        save_real_snapshot("peer_comparison_tool", target, data, "yfinance", url, ts, 0.87)
+        source = "SEC EDGAR XBRL + yfinance Chart" if used_fb else "yfinance"
+        save_real_snapshot("peer_comparison_tool", target, data, source, url, ts, 0.87)
         return ToolEnvelope(
             tool_name="peer_comparison_tool",
             data=data,
-            source="yfinance",
+            source=source,
             source_url=url,
             timestamp_utc=ts,
             confidence=0.87,
+            fallback_used=used_fb,
+            fallback_reason="Yahoo quoteSummary blocked on cloud IP; enriched peers with SEC EDGAR XBRL." if used_fb else None,
         )
     except Exception as exc:  # noqa: BLE001
         logger.warning("peer_comparison_tool failed for %s: %s", target, exc)
@@ -265,7 +304,11 @@ async def peer_comparison_tool(args: PeerInput) -> ToolEnvelope:
 
 
 def _fetch_macro_sync(ticker: str) -> dict[str, Any]:
-    info = yf.Ticker(ticker).info or {}
+    info: dict[str, Any] = {}
+    try:
+        info = yf.Ticker(ticker).info or {}
+    except Exception:  # noqa: BLE001
+        info = {}
     sector = info.get("sector") or "Technology"
     industry = info.get("industry") or ""
     if "Semiconductor" in industry:
