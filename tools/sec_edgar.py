@@ -360,7 +360,40 @@ async def sec_filing_extractor(args: SecExtractorInput) -> ToolEnvelope:
                 ["PaymentsToAcquirePropertyPlantAndEquipment"],
                 ("USD",),
             ),
+            "gross_profit": _latest_annual_fact(us_gaap, ["GrossProfit"], ("USD",)),
+            "current_assets": _latest_annual_fact(us_gaap, ["AssetsCurrent"], ("USD",)),
+            "current_liabilities": _latest_annual_fact(us_gaap, ["LiabilitiesCurrent"], ("USD",)),
+            "depreciation_amortization": _latest_annual_fact(
+                us_gaap,
+                ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization"],
+                ("USD",),
+            ),
+            "shares_diluted": _latest_annual_fact(
+                us_gaap,
+                ["WeightedAverageNumberOfDilutedSharesOutstanding", "CommonStockSharesOutstanding"],
+                ("shares",),
+            ),
         }
+        # Fallback for shares outstanding from SEC DEI taxonomy
+        if not metrics_map["shares_diluted"]:
+            dei = facts.get("facts", {}).get("dei", {})
+            dei_shares = dei.get("EntityCommonStockSharesOutstanding", {}).get("units", {}).get("shares", [])
+            if dei_shares:
+                dei_shares_sorted = sorted(dei_shares, key=lambda x: (x.get("end", ""), x.get("filed", "")), reverse=True)
+                top_sh = dei_shares_sorted[0]
+                sh_val = safe_float(top_sh.get("val"))
+                if sh_val:
+                    metrics_map["shares_diluted"] = {
+                        "concept": "dei:EntityCommonStockSharesOutstanding",
+                        "value": sh_val,
+                        "unit": "shares",
+                        "fy": top_sh.get("fy"),
+                        "fp": top_sh.get("fp"),
+                        "period_end": top_sh.get("end"),
+                        "filed_date": top_sh.get("filed"),
+                        "form": top_sh.get("form"),
+                        "timestamp_utc": normalize_timestamp_utc(top_sh.get("filed") or top_sh.get("end")),
+                    }
         xbrl_metrics = {k: v for k, v in metrics_map.items() if v is not None}
 
         # Derive latest filing metadata label
