@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from agent.config import get_settings
 from agent.orchestrator import FinancialResearchAgent
@@ -273,3 +274,47 @@ async def get_eval_summary() -> dict[str, Any]:
         if res_file.exists():
             details.append(json.loads(res_file.read_text(encoding="utf-8")))
     return {"available": True, "summary": summary, "details": details}
+
+
+# ------------------------------------------------------------------------------
+# Serve built React frontend (frontend/dist) on single-service deployments
+# ------------------------------------------------------------------------------
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="frontend-assets")
+
+
+@app.get("/", include_in_schema=False)
+async def serve_root() -> Any:
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file), media_type="text/html")
+    cfg = _get("settings")
+    reg = _get("registry")
+    return {
+        "service": "Project 1A — Autonomous Financial Research Agent (AFRA)",
+        "status": "ok",
+        "llm_provider": cfg.active_llm_provider(),
+        "tools_registered": len(reg.names()),
+        "docs": "/docs",
+        "health": "/api/health",
+        "note": "Frontend build (frontend/dist) not found; run 'cd frontend && npm install && npm run build' during deploy.",
+    }
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_spa(full_path: str) -> Any:
+    # Never swallow API/OpenAPI routes
+    if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+        raise HTTPException(status_code=404, detail="Not Found")
+    candidate = (FRONTEND_DIST / full_path).resolve()
+    try:
+        candidate.relative_to(FRONTEND_DIST.resolve())
+        if candidate.is_file():
+            return FileResponse(str(candidate))
+    except ValueError:
+        pass
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file), media_type="text/html")
+    raise HTTPException(status_code=404, detail="Not Found")
